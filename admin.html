@@ -41,6 +41,7 @@ input:focus,textarea:focus{border-color:var(--pri)}
 .logincard{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(23,42,58,.1)}
 .logincard .lm{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--pri),#0e9a6c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;font-family:"Traditional Arabic",Amiri,serif}
 .hint{font-size:11.5px;color:var(--mut)}
+.debug{background:#fff3cd;border:1px solid #ffc107;padding:10px;border-radius:10px;margin-bottom:12px;font-size:12px;color:#664d03}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -50,42 +51,59 @@ input:focus,textarea:focus{border-color:var(--pri)}
 <script>
 (function(){
 'use strict';
-var WEBDB = 'https://script.google.com/macros/s/AKfycbyq9CMycX_huzV9NkkEo5ylkO2iYGLLqAf72F1RcKOAMcMDxk2r6lJKW4N8bewIEddPBw/exec';
+var WEBDB = 'https://script.google.com/macros/s/AKfycbx0_Qrreh85ltu-QYn2ynaZ5FalQw_vQGK0xzML-dI865HHcNfyX4Wd9ALjFBJi2otyVg/exec';
 function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function toast(m,e){var t=document.createElement('div');t.className='tst'+(e?' err':'');t.textContent=m;$('#toast').appendChild(t);setTimeout(function(){t.remove();},3000);}
-function post(o){return fetch(WEBDB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+function toast(m,e){var t=document.createElement('div');t.className='tst'+(e?' err':'');t.textContent=m;$('#toast').appendChild(t);setTimeout(function(){t.remove();},3500);}
+function post(o){
+  return fetch(WEBDB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    });
+}
 function b64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]);};r.onerror=rej;r.readAsDataURL(file);});}
 var T=localStorage.getItem('webtok')||'';
-var C={settings:{},gallery:[]};
+var C={settings:{},gallery:[],loaded:false};
 
-function loginView(){
-  $('#app').innerHTML='<div class="loginwrap"><div class="logincard"><div class="lm">&#1605;</div><h3 style="margin-bottom:4px">Portal Admin Web</h3><p class="hint" style="margin-bottom:18px">Pengaturan situs profil Madrasah Al-Hidayah</p><form id="lf"><label class="fld"><span>Kata sandi admin web</span><input type="password" id="pw" required></label><button class="btn btn-p full" type="submit">Masuk Portal</button></form><p class="hint" style="margin-top:12px">Sandi bawaan: adminweb123 — segera ganti setelah masuk.</p></div></div>';
+function loginView(errMsg){
+  $('#app').innerHTML='<div class="loginwrap"><div class="logincard"><div class="lm">&#1605;</div><h3 style="margin-bottom:4px">Portal Admin Web</h3><p class="hint" style="margin-bottom:18px">Pengaturan situs profil Madrasah Al-Hidayah</p>'
+    +(errMsg?'<div class="debug">'+esc(errMsg)+'</div>':'')
+    +'<form id="lf"><label class="fld"><span>Kata sandi admin web</span><input type="password" id="pw" required></label><button class="btn btn-p full" type="submit">Masuk Portal</button></form><p class="hint" style="margin-top:12px">Sandi bawaan: adminweb123 — segera ganti setelah masuk.</p><p class="hint" style="margin-top:6px">URL database: <code style="word-break:break-all;font-size:10px">'+esc(WEBDB)+'</code></p></div></div>';
   $('#lf').onsubmit=function(ev){
     ev.preventDefault();
+    var btn=$('#lf button[type=submit]');
+    btn.disabled=true;btn.textContent='Memverifikasi...';
     post({action:'login',pass:$('#pw').value}).then(function(j){
-      if(!j.ok){toast(j.error||'Gagal masuk',true);return;}
-      T=j.token;localStorage.setItem('webtok',T);panel();
-    }).catch(function(){toast('Tidak dapat menghubungi database web',true);});
+      if(!j.ok){loginView(j.error||'Kata sandi salah');return;}
+      T=j.token;localStorage.setItem('webtok',T);
+      toast('Login berhasil');
+      loadContent().then(function(){panel();});
+    }).catch(function(e){
+      loginView('Tidak dapat menghubungi database web. Error: '+e.message+'. Pastikan Apps Script di-deploy dengan akses "Anyone".');
+    });
   };
 }
 function field(k,label,ph,ta){return '<label class="fld"><span>'+label+'</span>'+(ta?'<textarea id="f_'+k+'" rows="'+(ta==='2'?2:4)+'" placeholder="'+esc(ph||'')+'"></textarea>':'<input id="f_'+k+'" placeholder="'+esc(ph||'')+'">')+'</label>';}
 function panel(){
   var s=C.settings;
   $('#app').innerHTML='<div class="top"><div class="topin"><div class="lm">&#1605;</div><b>Portal Admin Web</b><button class="btn" id="out" style="padding:7px 12px;font-size:12px">Keluar</button></div></div><div class="wrap">'
+  +'<div class="debug">Status: <b>'+(C.loaded?'Terhubung ✓':'Menunggu...')+'</b> · Settings: '+(Object.keys(s).length)+' kunci · Galeri: '+(C.gallery.length)+' foto</div>'
   +'<div class="card"><h3><i>01</i> Identitas & SEO</h3><div class="grid2">'+field('nama','Nama Madrasah')+field('tagline','Tagline / Slogan')+'</div>'+field('metaDesc','Meta Description Google (150-160 karakter)','Teks yang muncul di hasil pencarian Google','2')+field('tentang','Paragraf Tentang Madrasah','','4')+'<button class="btn btn-p" data-save="ident">Simpan Identitas & SEO</button></div>'
   +'<div class="card"><h3><i>02</i> Visi & Misi</h3>'+field('visi','Visi')+'<label class="fld"><span>Misi (satu baris per poin)</span><textarea id="f_misi" rows="4"></textarea></label><button class="btn btn-p" data-save="visi">Simpan Visi & Misi</button></div>'
   +'<div class="card"><h3><i>03</i> Kontak & Tautan</h3><div class="grid2">'+field('alamat','Alamat')+field('hours','Jam Layanan')+'</div><div class="grid2">'+field('phone','Telepon/WA')+field('email','Email')+'</div><div class="grid2">'+field('appUrl','URL Aplikasi SIM (tombol Masuk Aplikasi)','https://...')+field('apkUrl','URL Unduh APK (kosongkan untuk sembunyikan tombol)','https://...')+'</div>'+field('logoUrl','URL Logo (isi otomatis lewat unggah di bawah)')+'<div class="row" style="margin:4px 0 12px"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Unggah Logo<input type="file" id="fLogo" accept="image/*" style="display:none"></label><span class="hint">Logo tampil di nav situs & gambar pratinjau Google</span></div><button class="btn btn-p" data-save="kontak">Simpan Kontak & Tautan</button></div>'
   +'<div class="card"><h3><i>04</i> Program & Statistik</h3><label class="fld"><span>Program (format per baris: Nama | Deskripsi)</span><textarea id="f_prog" rows="5"></textarea></label><label class="fld"><span>Statistik beranda (format per baris: Angka | Label)</span><textarea id="f_stats" rows="4"></textarea></label><button class="btn btn-p" data-save="prog">Simpan Program & Statistik</button></div>'
   +'<div class="card"><h3><i>05</i> Galeri Foto</h3><div class="row" style="margin-bottom:12px"><input id="gCap" placeholder="Keterangan foto (caption)" class="grow"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Tambah Foto<input type="file" id="gFile" accept="image/*" multiple style="display:none"></label></div><div id="gList"></div></div>'
   +'<div class="card"><h3><i>06</i> Keamanan</h3><div class="grid2"><label class="fld"><span>Kata sandi baru</span><input type="password" id="np1"></label><label class="fld"><span>Ulangi</span><input type="password" id="np2"></label></div><button class="btn btn-d" id="chg">Ganti Kata Sandi Portal</button></div>'
+  +'<div class="card"><h3><i>07</i> Diagnostik</h3><p class="hint" style="margin-bottom:8px">Gunakan tombol di bawah untuk memeriksa koneksi database web.</p><button class="btn" id="diag">Tes Koneksi Sekarang</button><pre id="diagOut" style="margin-top:10px;background:#0b1220;color:#cfe5da;padding:12px;border-radius:8px;font-size:11px;overflow:auto;max-height:220px"></pre></div>'
   +'</div>';
   $('#out').onclick=function(){localStorage.removeItem('webtok');T='';loginView();};
   var map={nama:'nama',tagline:'tagline',metaDesc:'metaDesc',tentang:'tentang',visi:'visi',alamat:'alamat',hours:'hours',phone:'phone',email:'email',appUrl:'appUrl',apkUrl:'apkUrl',logoUrl:'logoUrl'};
   Object.keys(map).forEach(function(k){var e=$('#f_'+k);if(e)e.value=s[k]||'';});
-  $('#f_misi').value=(JSON.parse(s.misi||'[]')||[]).join('\n');
-  $('#f_prog').value=(JSON.parse(s.programs||'[]')||[]).map(function(p){return p.n+' | '+p.d;}).join('\n');
-  $('#f_stats').value=(JSON.parse(s.stats||'[]')||[]).map(function(p){return p.n+' | '+p.l;}).join('\n');
+  $('#f_misi').value=(function(){try{return(JSON.parse(s.misi||'[]')||[]).join('\n');}catch(e){return '';}})();
+  $('#f_prog').value=(function(){try{return(JSON.parse(s.programs||'[]')||[]).map(function(p){return p.n+' | '+p.d;}).join('\n');}catch(e){return '';}})();
+  $('#f_stats').value=(function(){try{return(JSON.parse(s.stats||'[]')||[]).map(function(p){return p.n+' | '+p.l;}).join('\n');}catch(e){return '';}})();
   renderGal();
   $$('[data-save]').forEach(function(b){b.onclick=function(){save(b.dataset.save);};});
   $('#chg').onclick=function(){
@@ -94,22 +112,35 @@ function panel(){
   };
   $('#fLogo').onchange=async function(ev){
     var f=ev.target.files[0];if(!f)return;
-    var up=await post({action:'upload',token:T,base64:await b64(f),fileName:f.name,mime:f.type});
-    if(!up.ok){toast(up.error||'Gagal unggah',true);return;}
+    toast('Mengunggah logo...');
+    var up=await post({action:'upload',token:T,base64:await b64(f),fileName:f.name,mime:f.type}).catch(function(e){toast('Upload gagal: '+e.message,true);return null;});
+    if(!up||!up.ok){if(up)toast(up.error||'Gagal unggah',true);return;}
     $('#f_logoUrl').value=up.url;
     toast('Logo terunggah, jangan lupa Simpan Kontak & Tautan');
   };
   $('#gFile').onchange=async function(ev){
     var cap=$('#gCap').value.trim();
+    toast('Mengunggah '+ev.target.files.length+' foto...');
     for(var i=0;i<ev.target.files.length;i++){
       var f=ev.target.files[i];
-      var up=await post({action:'upload',token:T,base64:await b64(f),fileName:f.name,mime:f.type});
-      if(!up.ok){toast(up.error||'Gagal unggah',true);continue;}
-      await post({action:'addGallery',token:T,url:up.url,fileId:up.fileId,caption:cap});
+      var up=await post({action:'upload',token:T,base64:await b64(f),fileName:f.name,mime:f.type}).catch(function(e){return {ok:false,error:e.message};});
+      if(!up.ok){toast('Gagal: '+(up.error||''),true);continue;}
+      var add=await post({action:'addGallery',token:T,url:up.url,fileId:up.fileId,caption:cap}).catch(function(e){return {ok:false,error:e.message};});
+      if(!add.ok){toast('Gagal tambah: '+(add.error||''),true);}
     }
     $('#gCap').value='';ev.target.value='';
     loadContent().then(renderGal);
-    toast('Foto ditambahkan ke galeri');
+    toast('Selesai unggah galeri');
+  };
+  $('#diag').onclick=async function(){
+    $('#diagOut').textContent='Mengecek...';
+    try{
+      var r=await fetch(WEBDB);
+      var t=await r.text();
+      $('#diagOut').textContent='HTTP '+r.status+'\n'+t.slice(0,800);
+    }catch(e){
+      $('#diagOut').textContent='ERROR: '+e.message;
+    }
   };
 }
 function save(which){
@@ -122,20 +153,52 @@ function save(which){
     o.programs=JSON.stringify(g('prog').split('\n').filter(function(x){return x.trim();}).map(function(x){var p=x.split('|');return {n:(p[0]||'').trim(),d:(p[1]||'').trim()};}));
     o.stats=JSON.stringify(g('stats').split('\n').filter(function(x){return x.trim();}).map(function(x){var p=x.split('|');return {n:(p[0]||'').trim(),l:(p[1]||'').trim()};}));
   }
+  toast('Menyimpan...');
   post({action:'save',token:T,settings:o}).then(function(j){
-    if(!j.ok){toast(j.error||'Gagal simpan',true);return;}
-    toast('Tersimpan');loadContent().then(function(){panel();});
+    if(!j.ok){
+      if(j.error&&j.error.indexOf('Sesi')>=0){localStorage.removeItem('webtok');T='';loginView('Sesi berakhir, silakan masuk ulang');return;}
+      toast('Gagal simpan: '+(j.error||''),true);return;
+    }
+    toast('Tersimpan ✓');
+    loadContent().then(function(){panel();});
+  }).catch(function(e){
+    toast('Error: '+e.message,true);
   });
 }
 function renderGal(){
+  if(!$('#gList'))return;
   $('#gList').innerHTML=C.gallery.length?C.gallery.map(function(x){return '<div class="gitem"><img src="'+esc(x.url)+'" alt=""><div class="grow"><b style="font-size:12.5px">'+esc(x.caption||'(tanpa keterangan)')+'</b><div class="hint">'+esc(x.id)+'</div></div><button class="btn btn-d gdel" data-id="'+esc(x.id)+'" style="padding:6px 10px;font-size:12px">Hapus</button></div>';}).join(''):'<p class="hint">Belum ada foto di galeri.</p>';
   $$('.gdel').forEach(function(b){b.onclick=function(){
     if(!confirm('Hapus foto ini dari galeri dan Drive?'))return;
     post({action:'delGallery',token:T,id:b.dataset.id}).then(function(){loadContent().then(renderGal);toast('Foto dihapus');});
   };});
 }
-function loadContent(){return post({action:'content'}).then(function(j){if(j&&j.ok){C.settings=j.settings||{};C.gallery=j.gallery||[];}return j;});}
-loadContent().then(function(){ if(T) panel(); else loginView(); }).catch(function(){ loginView(); });
+function loadContent(){
+  return post({action:'content'})
+    .then(function(j){
+      if(j&&j.ok){C.settings=j.settings||{};C.gallery=j.gallery||[];C.loaded=true;}
+      return j;
+    })
+    .catch(function(e){
+      C.loaded=false;
+      throw e;
+    });
+}
+
+// === ALUR AWAL ===
+loadContent()
+  .then(function(){
+    if(T){
+      // sudah punya token → tampilkan panel
+      panel();
+    } else {
+      // belum login → tampilkan form login
+      loginView();
+    }
+  })
+  .catch(function(e){
+    loginView('Gagal memuat data awal: '+e.message);
+  });
 })();
 </script>
 </body>
