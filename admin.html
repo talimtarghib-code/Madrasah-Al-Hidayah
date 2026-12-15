@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal Admin Web — Madrasah Al-Hidayah</title>
+<style>
+:root{--pri:#0b7a55;--gold:#c9a961;--bg:#fafaf7;--card:#fff;--ink:#22303a;--mut:#68788a;--line:#e8e6df;--red:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--pri)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 18px 70px}
+.top{background:var(--pri);color:#fff;padding:14px 0;position:sticky;top:0;z-index:40}
+.topin{max-width:860px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:10px}
+.top .lm{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:800;font-family:"Traditional Arabic",Amiri,serif;font-size:19px}
+.top b{flex:1;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(23,42,58,.06)}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 i{font-style:normal;color:var(--gold)}
+.fld{display:block;margin-bottom:11px}
+.fld>span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);background:#fff}
+.btn-p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn-g{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn-d{color:var(--red);border-color:#f0c4bd}
+.full{width:100%}
+.ic{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grow{flex:1}
+.row{display:flex;gap:8px;align-items:center}
+.gitem{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.gitem:last-child{border-bottom:none}
+.gitem img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+#toast{position:fixed;top:14px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none}
+.tst{background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:700}
+.tst.err{background:var(--red)}
+.loginwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.logincard{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(23,42,58,.1)}
+.logincard .lm{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--pri),#0e9a6c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;font-family:"Traditional Arabic",Amiri,serif}
+.hint{font-size:11.5px;color:var(--mut)}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var WEBDB = 'https://script.google.com/macros/s/AKfycbyq9CMycX_huzV9NkkEo5ylkO2iYGLLqAf72F1RcKOAMcMDxk2r6lJKW4N8bewIEddPBw/exec';
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m,e){var t=document.createElement('div');t.className='tst'+(e?' err':'');t.textContent=m;$('#toast').appendChild(t);setTimeout(function(){t.remove();},3000);}
+function post(o){return fetch(WEBDB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+function b64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]);};r.onerror=rej;r.readAsDataURL(file);});}
+var T=localStorage.getItem('webtok')||'';
+var C={settings:{},gallery:[]};
+
+function loginView(){
+  $('#app').innerHTML='<div class="loginwrap"><div class="logincard"><div class="lm">&#1605;</div><h3 style="margin-bottom:4px">Portal Admin Web</h3><p class="hint" style="margin-bottom:18px">Pengaturan situs profil Madrasah Al-Hidayah</p><form id="lf"><label class="fld"><span>Kata sandi admin web</span><input type="password" id="pw" required></label><button class="btn btn-p full" type="submit">Masuk Portal</button></form><p class="hint" style="margin-top:12px">Sandi bawaan: adminweb123 — segera ganti setelah masuk.</p></div></div>';
+  $('#lf').onsubmit=function(ev){
+    ev.preventDefault();
+    post({action:'login',pass:$('#pw').value}).then(function(j){
+      if(!j.ok){toast(j.error||'Gagal masuk',true);return;}
+      T=j.token;localStorage.setItem('webtok',T);panel();
+    }).catch(function(){toast('Tidak dapat menghubungi database web',true);});
+  };
+}
+function field(k,label,ph,ta){return '<label class="fld"><span>'+label+'</span>'+(ta?'<textarea id="f_'+k+'" rows="'+(ta==='2'?2:4)+'" placeholder="'+esc(ph||'')+'"></textarea>':'<input id="f_'+k+'" placeholder="'+esc(ph||'')+'">')+'</label>';}
+function panel(){
+  var s=C.settings;
+  $('#app').innerHTML='<div class="top"><div class="topin"><div class="lm">&#1605;</div><b>Portal Admin Web</b><button class="btn" id="out" style="padding:7px 12px;font-size:12px">Keluar</button></div></div><div class="wrap">'
+  +'<div class="card"><h3><i>01</i> Identitas & SEO</h3><div class="grid2">'+field('nama','Nama Madrasah')+field('tagline','Tagline / Slogan')+'</div>'+field('metaDesc','Meta Description Google (150-160 karakter)','Teks yang muncul di hasil pencarian Google','2')+field('tentang','Paragraf Tentang Madrasah','','4')+'<button class="btn btn-p" data-save="ident">Simpan Identitas & SEO</button></div>'
+  +'<div class="card"><h3><i>02</i> Visi & Misi</h3>'+field('visi','Visi')+'<label class="fld"><span>Misi (satu baris per poin)</span><textarea id="f_misi" rows="4"></textarea></label><button class="btn btn-p" data-save="visi">Simpan Visi & Misi</button></div>'
+  +'<div class="card"><h3><i>03</i> Kontak & Tautan</h3><div class="grid2">'+field('alamat','Alamat')+field('hours','Jam Layanan')+'</div><div class="grid2">'+field('phone','Telepon/WA')+field('email','Email')+'</div><div class="grid2">'+field('appUrl','URL Aplikasi SIM (tombol Masuk Aplikasi)','https://...')+field('apkUrl','URL Unduh APK (kosongkan untuk sembunyikan tombol)','https://...')+'</div>'+field('logoUrl','URL Logo (isi otomatis lewat unggah di bawah)')+'<div class="row" style="margin:4px 0 12px"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Unggah Logo<input type="file" id="fLogo" accept="image/*" style="display:none"></label><span class="hint">Logo tampil di nav situs & gambar pratinjau Google</span></div><button class="btn btn-p" data-save="kontak">Simpan Kontak & Tautan</button></div>'
+  +'<div class="card"><h3><i>04</i> Program & Statistik</h3><label class="fld"><span>Program (format per baris: Nama | Deskripsi)</span><textarea id="f_prog" rows="5"></textarea></label><label class="fld"><span>Statistik beranda (format per baris: Angka | Label)</span><textarea id="f_stats" rows="4"></textarea></label><button class="btn btn-p" data-save="prog">Simpan Program & Statistik</button></div>'
+  +'<div class="card"><h3><i>05</i> Galeri Foto</h3><div class="row" style="margin-bottom:12px"><input id="gCap" placeholder="Keterangan foto (caption)" class="grow"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Tambah Foto<input type="file" id="gFile" accept="image/*" multiple style="display:none"></label></div><div id="gList"></div></div>'
+  +'<div class="card"><h3><i>06</i> Keamanan</h3><div class="grid2"><label class="fld"><span>Kata sandi baru</span><input type="password" id="np1"></label><label class="fld"><span>Ulangi</span><input type="password" id="np2"></label></div><button class="btn btn-d" id="chg">Ganti Kata Sandi Portal</button></div>'
+  +'</div>';
+  $('#out').onclick=function(){localStorage.removeItem('webtok');T='';loginView();};
+  var map={nama:'nama',tagline:'tagline',metaDesc:'metaDesc',tentang:'tentang',visi:'visi',alamat:'alamat',hours:'hours',phone:'phone',email:'email',appUrl:'appUrl',apkUrl:'apkUrl',logoUrl:'logoUrl'};
+  Object.keys(map).forEach(function(k){var e=$('#f_'+k);if(e)e.value=s[k]||'';});
+  $('#f_misi').value=(JSON.parse(s.misi||'[]')||[]).join('\n');
+  $('#f_prog').value=(JSON.parse(s.programs||'[]')||[]).map(function(p){return p.n+' | '+p.d;}).join('\n');
+  $('#f_stats').value=(JSON.parse(s.stats||'[]')||[]).map(function(p){return p.n+' | '+p.l;}).join('\n');
+  renderGal();
+  $$('[data-save]').forEach(function(b){b.onclick=function(){save(b.dataset.save);};});
+  $('#chg').onclick=function(){
+    if($('#np1').value!==$('#np2').value||$('#np1').value.length<6){toast('Sandi minimal 6 karakter dan sama',true);return;}
+    post({action:'changePass',token:T,pass:$('#np1').value}).then(function(j){toast(j.ok?'Kata sandi diganti':'Gagal: '+(j.error||''),!j.ok);});
+  };
+  $('#fLogo').onchange=async function(ev){
+    var f=ev.target.files[0];if(!f)return;
+    var up=await post({action:'upload',token:T,base64:await b64(f),fileName:f.name,mime:f.type});
+    if(!up.ok){toast(up.error||'Gagal unggah',true);return;}
+    $('#f_logoUrl').value=up.url;
+    toast('Logo terunggah, jangan lupa Simpan Kontak & Tautan');
+  };
+  $('#gFile').onchange=async function(ev){
+    var cap=$('#gCap').value.trim();
+    for(var i=0;i<ev.target.files.length;i++){
+      var f=ev.target.files[i];
+      var up=await post({action:'upload',token:T,base64:await b64(f),fileName:f.name,mime:f.type});
+      if(!up.ok){toast(up.error||'Gagal unggah',true);continue;}
+      await post({action:'addGallery',token:T,url:up.url,fileId:up.fileId,caption:cap});
+    }
+    $('#gCap').value='';ev.target.value='';
+    loadContent().then(renderGal);
+    toast('Foto ditambahkan ke galeri');
+  };
+}
+function save(which){
+  var o={};
+  function g(k){var e=$('#f_'+k);return e?e.value.trim():null;}
+  if(which==='ident'){o.nama=g('nama');o.tagline=g('tagline');o.metaDesc=g('metaDesc');o.tentang=g('tentang');}
+  if(which==='visi'){o.visi=g('visi');o.misi=JSON.stringify(g('misi').split('\n').filter(function(x){return x.trim();}));}
+  if(which==='kontak'){o.alamat=g('alamat');o.hours=g('hours');o.phone=g('phone');o.email=g('email');o.appUrl=g('appUrl');o.apkUrl=g('apkUrl');o.logoUrl=g('logoUrl');}
+  if(which==='prog'){
+    o.programs=JSON.stringify(g('prog').split('\n').filter(function(x){return x.trim();}).map(function(x){var p=x.split('|');return {n:(p[0]||'').trim(),d:(p[1]||'').trim()};}));
+    o.stats=JSON.stringify(g('stats').split('\n').filter(function(x){return x.trim();}).map(function(x){var p=x.split('|');return {n:(p[0]||'').trim(),l:(p[1]||'').trim()};}));
+  }
+  post({action:'save',token:T,settings:o}).then(function(j){
+    if(!j.ok){toast(j.error||'Gagal simpan',true);return;}
+    toast('Tersimpan');loadContent().then(function(){panel();});
+  });
+}
+function renderGal(){
+  $('#gList').innerHTML=C.gallery.length?C.gallery.map(function(x){return '<div class="gitem"><img src="'+esc(x.url)+'" alt=""><div class="grow"><b style="font-size:12.5px">'+esc(x.caption||'(tanpa keterangan)')+'</b><div class="hint">'+esc(x.id)+'</div></div><button class="btn btn-d gdel" data-id="'+esc(x.id)+'" style="padding:6px 10px;font-size:12px">Hapus</button></div>';}).join(''):'<p class="hint">Belum ada foto di galeri.</p>';
+  $$('.gdel').forEach(function(b){b.onclick=function(){
+    if(!confirm('Hapus foto ini dari galeri dan Drive?'))return;
+    post({action:'delGallery',token:T,id:b.dataset.id}).then(function(){loadContent().then(renderGal);toast('Foto dihapus');});
+  };});
+}
+function loadContent(){return post({action:'content'}).then(function(j){if(j&&j.ok){C.settings=j.settings||{};C.gallery=j.gallery||[];}return j;});}
+loadContent().then(function(){ if(T) panel(); else loginView(); }).catch(function(){ loginView(); });
+})();
+</script>
+</body>
+</html>
