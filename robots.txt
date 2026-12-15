@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://talimtarghib-code.github.io/Madrasah-Al-Hidayah/
+Sitemap: https://talimtarghib-code.github.io/Madrasah-Al-Hidayah/sitemap.xml
