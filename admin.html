@@ -92,19 +92,22 @@ function panel(){
   +'<div class="debug">Status: <b>'+(C.loaded?'Terhubung ✓':'Menunggu...')+'</b> · Settings: '+(Object.keys(s).length)+' kunci · Galeri: '+(C.gallery.length)+' foto</div>'
   +'<div class="card"><h3><i>01</i> Identitas & SEO</h3><div class="grid2">'+field('nama','Nama Madrasah')+field('tagline','Tagline / Slogan')+'</div>'+field('metaDesc','Meta Description Google (150-160 karakter)','Teks yang muncul di hasil pencarian Google','2')+field('tentang','Paragraf Tentang Madrasah','','4')+'<button class="btn btn-p" data-save="ident">Simpan Identitas & SEO</button></div>'
   +'<div class="card"><h3><i>02</i> Visi & Misi</h3>'+field('visi','Visi')+'<label class="fld"><span>Misi (satu baris per poin)</span><textarea id="f_misi" rows="4"></textarea></label><button class="btn btn-p" data-save="visi">Simpan Visi & Misi</button></div>'
-  +'<div class="card"><h3><i>03</i> Kontak & Tautan</h3><div class="grid2">'+field('alamat','Alamat')+field('hours','Jam Layanan')+'</div><div class="grid2">'+field('phone','Telepon/WA')+field('email','Email')+'</div><div class="grid2">'+field('appUrl','URL Aplikasi SIM (tombol Masuk Aplikasi)','https://...')+field('apkUrl','URL Unduh APK (kosongkan untuk sembunyikan tombol)','https://...')+'</div>'+field('logoUrl','URL Logo (isi otomatis lewat unggah di bawah)')+'<div class="row" style="margin:4px 0 12px"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Unggah Logo<input type="file" id="fLogo" accept="image/*" style="display:none"></label><span class="hint">Logo tampil di nav situs & gambar pratinjau Google</span></div><button class="btn btn-p" data-save="kontak">Simpan Kontak & Tautan</button></div>'
+  +'<div class="card"><h3><i>03</i> Kontak & Tautan</h3><div class="grid2">'+field('alamat','Alamat')+field('hours','Jam Layanan')+'</div><div class="grid2">'+field('phone','Telepon/WA')+field('email','Email')+'</div><div class="grid2">'+field('appUrl','URL Aplikasi SIM (tombol Masuk Aplikasi)','https://...')+field('apkUrl','URL Unduh APK (kosongkan untuk sembunyikan tombol)','https://...')+'</div>'+field('logoUrl','URL Logo (isi otomatis lewat unggah di bawah)')+field('mapsQ','Alamat / titik Google Maps untuk peta','Contoh: Madrasah Al-Hidayah, Kec. ..., Kab. Garut')+'<div class="row" style="margin:4px 0 12px"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Unggah Logo<input type="file" id="fLogo" accept="image/*" style="display:none"></label><span class="hint">Logo tampil di nav situs & gambar pratinjau Google</span></div><button class="btn btn-p" data-save="kontak">Simpan Kontak & Tautan</button></div>'
   +'<div class="card"><h3><i>04</i> Program & Statistik</h3><label class="fld"><span>Program (format per baris: Nama | Deskripsi)</span><textarea id="f_prog" rows="5"></textarea></label><label class="fld"><span>Statistik beranda (format per baris: Angka | Label)</span><textarea id="f_stats" rows="4"></textarea></label><button class="btn btn-p" data-save="prog">Simpan Program & Statistik</button></div>'
   +'<div class="card"><h3><i>05</i> Galeri Foto</h3><div class="row" style="margin-bottom:12px"><input id="gCap" placeholder="Keterangan foto (caption)" class="grow"><label class="btn btn-g" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Tambah Foto<input type="file" id="gFile" accept="image/*" multiple style="display:none"></label></div><div id="gList"></div></div>'
   +'<div class="card"><h3><i>06</i> Keamanan</h3><div class="grid2"><label class="fld"><span>Kata sandi baru</span><input type="password" id="np1"></label><label class="fld"><span>Ulangi</span><input type="password" id="np2"></label></div><button class="btn btn-d" id="chg">Ganti Kata Sandi Portal</button></div>'
   +'<div class="card"><h3><i>07</i> Diagnostik</h3><p class="hint" style="margin-bottom:8px">Gunakan tombol di bawah untuk memeriksa koneksi database web.</p><button class="btn" id="diag">Tes Koneksi Sekarang</button><pre id="diagOut" style="margin-top:10px;background:#0b1220;color:#cfe5da;padding:12px;border-radius:8px;font-size:11px;overflow:auto;max-height:220px"></pre></div>'
+  +'<div class="card"><h3><i>08</i> Pendaftaran Santri Baru (PPDB)</h3><p class="hint" style="margin-bottom:10px">Formulir dari situs profil masuk ke sini dan ke sheet "pendaftaran" di Spreadsheet Web DB.</p><div class="row" style="margin-bottom:10px"><button class="btn" id="rfDaftar">Muat Ulang Daftar</button><span class="hint" id="dCount"></span></div><div id="dList"></div></div>'
   +'</div>';
   $('#out').onclick=function(){localStorage.removeItem('webtok');T='';loginView();};
-  var map={nama:'nama',tagline:'tagline',metaDesc:'metaDesc',tentang:'tentang',visi:'visi',alamat:'alamat',hours:'hours',phone:'phone',email:'email',appUrl:'appUrl',apkUrl:'apkUrl',logoUrl:'logoUrl'};
+  $('#rfDaftar').onclick=function(){loadDaftar();};
+  var map={nama:'nama',tagline:'tagline',metaDesc:'metaDesc',tentang:'tentang',visi:'visi',alamat:'alamat',hours:'hours',phone:'phone',email:'email',appUrl:'appUrl',apkUrl:'apkUrl',logoUrl:'logoUrl',mapsQ:'mapsQ'};
   Object.keys(map).forEach(function(k){var e=$('#f_'+k);if(e)e.value=s[k]||'';});
   $('#f_misi').value=(function(){try{return(JSON.parse(s.misi||'[]')||[]).join('\n');}catch(e){return '';}})();
   $('#f_prog').value=(function(){try{return(JSON.parse(s.programs||'[]')||[]).map(function(p){return p.n+' | '+p.d;}).join('\n');}catch(e){return '';}})();
   $('#f_stats').value=(function(){try{return(JSON.parse(s.stats||'[]')||[]).map(function(p){return p.n+' | '+p.l;}).join('\n');}catch(e){return '';}})();
   renderGal();
+  loadDaftar();
   $$('[data-save]').forEach(function(b){b.onclick=function(){save(b.dataset.save);};});
   $('#chg').onclick=function(){
     if($('#np1').value!==$('#np2').value||$('#np1').value.length<6){toast('Sandi minimal 6 karakter dan sama',true);return;}
@@ -143,12 +146,31 @@ function panel(){
     }
   };
 }
+var DAFTAR=[];
+function loadDaftar(){
+  post({action:'listDaftar',token:T}).then(function(j){
+    if(!j.ok){toast(j.error||'Gagal memuat daftar PPDB',true);return;}
+    DAFTAR=j.rows||[];renderDaftar();
+  }).catch(function(e){toast('Error PPDB: '+e.message,true);});
+}
+function renderDaftar(){
+  var host=$('#dList');if(!host)return;
+  var dc=$('#dCount');if(dc)dc.textContent=DAFTAR.length+' pendaftar';
+  host.innerHTML=DAFTAR.length?DAFTAR.map(function(r){
+    return '<div class="gitem" style="align-items:flex-start"><div class="grow"><b style="font-size:13px">'+esc(r.namaSantri)+' · '+esc(r.jk)+'</b><div class="hint">'+esc(r.nomor)+' · '+esc(r.jenjang||'-')+' · WA '+esc(r.noHp)+'</div><div class="hint">'+esc(r.alamat||'')+(r.catatan?' · Catatan: '+esc(r.catatan):'')+'</div><div class="hint">Masuk: '+esc(r.waktu).replace('T',' ').slice(0,16)+'</div></div>'
+      +'<select class="dst" data-n="'+esc(r.nomor)+'" style="width:auto;padding:6px 8px;font-size:12px">'
+      +['baru','diproses','diterima','ditolak'].map(function(st){return '<option value="'+st+'"'+(r.status===st?' selected':'')+'>'+st+'</option>';}).join('')
+      +'</select><button class="btn btn-d ddel" data-n="'+esc(r.nomor)+'" style="padding:6px 10px;font-size:12px">Hapus</button></div>';
+  }).join(''):'<p class="hint">Belum ada pendaftar masuk.</p>';
+  $$('.dst').forEach(function(sl){sl.onchange=function(){post({action:'setDaftar',token:T,nomor:sl.dataset.n,status:sl.value}).then(function(j){toast(j.ok?'Status diperbarui':'Gagal',!j.ok);});};});
+  $$('.ddel').forEach(function(b){b.onclick=function(){if(!confirm('Hapus pendaftar '+b.dataset.n+'?'))return;post({action:'delDaftar',token:T,nomor:b.dataset.n}).then(function(){loadDaftar();toast('Pendaftar dihapus');});};});
+}
 function save(which){
   var o={};
   function g(k){var e=$('#f_'+k);return e?e.value.trim():null;}
   if(which==='ident'){o.nama=g('nama');o.tagline=g('tagline');o.metaDesc=g('metaDesc');o.tentang=g('tentang');}
   if(which==='visi'){o.visi=g('visi');o.misi=JSON.stringify(g('misi').split('\n').filter(function(x){return x.trim();}));}
-  if(which==='kontak'){o.alamat=g('alamat');o.hours=g('hours');o.phone=g('phone');o.email=g('email');o.appUrl=g('appUrl');o.apkUrl=g('apkUrl');o.logoUrl=g('logoUrl');}
+  if(which==='kontak'){o.alamat=g('alamat');o.hours=g('hours');o.phone=g('phone');o.email=g('email');o.appUrl=g('appUrl');o.apkUrl=g('apkUrl');o.logoUrl=g('logoUrl');o.mapsQ=g('mapsQ');}
   if(which==='prog'){
     o.programs=JSON.stringify(g('prog').split('\n').filter(function(x){return x.trim();}).map(function(x){var p=x.split('|');return {n:(p[0]||'').trim(),d:(p[1]||'').trim()};}));
     o.stats=JSON.stringify(g('stats').split('\n').filter(function(x){return x.trim();}).map(function(x){var p=x.split('|');return {n:(p[0]||'').trim(),l:(p[1]||'').trim()};}));
@@ -184,17 +206,9 @@ function loadContent(){
       throw e;
     });
 }
-
-// === ALUR AWAL ===
 loadContent()
   .then(function(){
-    if(T){
-      // sudah punya token → tampilkan panel
-      panel();
-    } else {
-      // belum login → tampilkan form login
-      loginView();
-    }
+    if(T){ panel(); } else { loginView(); }
   })
   .catch(function(e){
     loginView('Gagal memuat data awal: '+e.message);
