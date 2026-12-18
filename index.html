@@ -133,6 +133,17 @@ footer{background:#0b1220;color:#93a3b8;padding:44px 0 26px;font-size:13px}
 @media(max-width:520px){.pgrid,.ggrid{grid-template-columns:1fr}}
 .visi-text{font-size:17px;font-weight:800;color:var(--pri);line-height:1.65;border-left:4px solid var(--gold);padding:4px 0 4px 14px;margin-bottom:10px}
 .visi-note{font-size:13px}
+.fld2{display:block;margin-bottom:11px}
+.fld2>span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.inp{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font:inherit;outline:none}
+.inp:focus{border-color:var(--pri)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mapwrap{margin-top:16px;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.mapwrap iframe{display:block;width:100%;height:320px;border:0}
+.mapbar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff}
+.daftarbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--sh)}
+.okbox{border-radius:14px;padding:16px;font-weight:700;font-size:14px;display:none;margin-bottom:14px}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -140,7 +151,7 @@ footer{background:#0b1220;color:#93a3b8;padding:44px 0 26px;font-size:13px}
   <div class="navin">
     <a class="logo" href="#beranda"><span class="lm" id="navLogo">&#1605;</span><span data-w="nama">Madrasah Al-Hidayah<small>TPQ / MDTA</small></span></a>
     <div class="nlinks">
-      <a href="#profil">Profil</a><a href="#program">Program</a><a href="#sim">SIM Madrasah</a><a href="#galeri">Galeri</a><a href="#kontak">Kontak</a>
+      <a href="#profil">Profil</a><a href="#program">Program</a><a href="#daftar">Pendaftaran</a><a href="#sim">SIM Madrasah</a><a href="#galeri">Galeri</a><a href="#kontak">Kontak</a>
     </div>
     <div class="nbtns">
       <a class="btn btn-g" id="btnApkN" href="https://talimtarghib-code.github.io/SIM-Alhidayah/" style="display:none"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Unduh APK</a>
@@ -149,7 +160,7 @@ footer{background:#0b1220;color:#93a3b8;padding:44px 0 26px;font-size:13px}
     <button class="burger" id="burger" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
   </div>
   <div class="mmenu" id="mmenu">
-    <a href="#profil">Profil</a><a href="#program">Program</a><a href="#sim">SIM Madrasah</a><a href="#galeri">Galeri</a><a href="#kontak">Kontak</a>
+    <a href="#profil">Profil</a><a href="#program">Program</a><a href="#daftar">Pendaftaran</a><a href="#sim">SIM Madrasah</a><a href="#galeri">Galeri</a><a href="#kontak">Kontak</a>
     <a href="https://talimtarghib-code.github.io/SIM-Alhidayah/" id="btnApkM" style="color:#8a6d2f;display:none">Unduh APK</a>
     <a href="https://talimtarghib-code.github.io/SIM-Alhidayah/" id="btnAppM" style="color:var(--pri)">Masuk Aplikasi</a>
   </div>
@@ -222,7 +233,41 @@ footer{background:#0b1220;color:#93a3b8;padding:44px 0 26px;font-size:13px}
     <div class="ggrid" id="galGrid"><div class="gempty">Galeri belum diisi.</div></div>
   </div>
 </section>
-
+<section class="sec" id="daftar" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="shead rv"><span class="k">PPDB</span><h2>Pendaftaran Santri Baru</h2><p>Isi formulir di bawah untuk mendaftar. Panitia akan menghubungi Anda melalui WhatsApp untuk langkah berikutnya.</p></div>
+    <div class="daftarbox rv">
+      <div class="okbox" id="okDaftar"></div>
+      <form id="formDaftar">
+        <div class="fgrid">
+          <label class="fld2"><span>Nama Lengkap Santri *</span><input class="inp" name="namaSantri" required></label>
+          <label class="fld2"><span>Jenis Kelamin *</span><select class="inp" name="jk" required><option value="">- Pilih -</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label>
+        </div>
+        <div class="fgrid">
+          <label class="fld2"><span>Tempat Lahir *</span><input class="inp" name="tempatLahir" required></label>
+          <label class="fld2"><span>Tanggal Lahir *</span><input class="inp" type="date" name="tanggalLahir" required></label>
+        </div>
+        <div class="fgrid">
+          <label class="fld2"><span>Jenjang / Kelas Tujuan *</span><select class="inp" name="jenjang" required><option value="">- Pilih -</option><option>I'dad (Persiapan)</option><option>'Ula 1</option><option>'Ula 2</option><option>'Ula 3</option><option>Wustho</option></select></label>
+          <label class="fld2"><span>Tahun Ajaran Masuk</span><input class="inp" name="tahunMasuk" value="2027/2028"></label>
+        </div>
+        <div class="fgrid">
+          <label class="fld2"><span>Nama Ayah</span><input class="inp" name="namaAyah"></label>
+          <label class="fld2"><span>Nama Ibu</span><input class="inp" name="namaIbu"></label>
+        </div>
+        <div class="fgrid">
+          <label class="fld2"><span>No. HP / WhatsApp Wali *</span><input class="inp" name="noHp" type="tel" required></label>
+          <label class="fld2"><span>Email (opsional)</span><input class="inp" name="email" type="email"></label>
+        </div>
+        <label class="fld2"><span>Alamat Lengkap *</span><textarea class="inp" name="alamat" rows="3" required></textarea></label>
+        <label class="fld2"><span>Catatan / Pesan (opsional)</span><textarea class="inp" name="catatan" rows="2"></textarea></label>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+        <button class="btn btn-p" type="submit" id="btnDaftar" style="width:100%;justify-content:center;padding:14px">Kirim Pendaftaran</button>
+        <p style="margin-top:10px;font-size:11.5px;color:var(--mut)">Data hanya digunakan panitia PPDB Madrasah Al-Hidayah dan tidak ditampilkan ke publik.</p>
+      </form>
+    </div>
+  </div>
+</section>
 <section class="sec" id="kontak">
   <div class="wrap">
     <div class="shead rv"><span class="k">Kontak</span><h2>Hubungi & Kunjungi Kami</h2></div>
@@ -230,6 +275,10 @@ footer{background:#0b1220;color:#93a3b8;padding:44px 0 26px;font-size:13px}
       <div class="ccard rv"><div class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><b>Alamat</b><p data-w="alamat">Jl. Contoh No. 1, Garut, Jawa Barat</p></div>
       <div class="ccard rv"><div class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><b>Telepon / WhatsApp</b><p><a id="cPhone" href="tel:082127493163" data-w="phone">0821-2749-3163</a></p></div>
       <div class="ccard rv"><div class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><b>Email & Jam Layanan</b><p><a id="cMail" href="mailto:manajemenmadrasah88@gmail.com" data-w="email">manajemenmadrasah88@gmail.com</a><br><span data-w="hours">Senin - Sabtu, 13.00 - 20.00 WIB</span></p></div>
+    </div>
+    <div class="mapwrap rv">
+      <iframe id="mapFrame" title="Peta lokasi Madrasah Al-Hidayah" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Madrasah%20Al-Hidayah%20Garut&z=15&output=embed"></iframe>
+      <div class="mapbar"><svg class="ic" style="color:var(--pri);flex:none" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><b style="font-size:13.5px;flex:1" data-w="alamat">Jl. Contoh No. 1, Garut, Jawa Barat</b><a class="btn btn-p" id="mapBtn" target="_blank" rel="noopener" href="https://maps.google.com/?q=Madrasah+Al-Hidayah+Garut">Buka di Google Maps</a></div>
     </div>
   </div>
 </section>
@@ -307,8 +356,39 @@ function hydrate(s){
   if(s.phone){$('#cPhone').href='tel:'+String(s.phone).replace(/[^\d+]/g,'');}
   if(s.email){$('#cMail').href='mailto:'+s.email;}
 }
+function setMap(s){
+  var q=s.mapsQ||s.alamat||'Madrasah Al-Hidayah Garut';
+  var f=$('#mapFrame');if(f)f.src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=16&output=embed';
+  var b=$('#mapBtn');if(b)b.href='https://maps.google.com/?q='+encodeURIComponent(q);
+}
+(function(){
+  var form=$('#formDaftar');if(!form)return;
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var fd=new FormData(form);
+    if(String(fd.get('website')||'')!=='')return;
+    var o={action:'submitDaftar'};
+    fd.forEach(function(v,k){if(k!=='website')o[k]=String(v).trim();});
+    var btn=$('#btnDaftar');btn.disabled=true;btn.textContent='Mengirim...';
+    fetch(WEBDB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        btn.disabled=false;btn.textContent='Kirim Pendaftaran';
+        var box=$('#okDaftar');
+        if(!j.ok){box.style.display='block';box.style.background='#fdeae7';box.style.color='#c0392b';box.textContent='Gagal mengirim: '+(j.error||'coba lagi sebentar lagi');return;}
+        form.style.display='none';
+        box.style.display='block';box.style.background='#eef5f1';box.style.color='#0b7a55';
+        box.textContent='Alhamdulillah, pendaftaran '+(o.namaSantri||'')+' diterima. Nomor pendaftaran: '+(j.nomor||'-')+'. Panitia akan menghubungi WhatsApp Anda.';
+        box.scrollIntoView({behavior:'smooth',block:'center'});
+      })
+      .catch(function(e){
+        btn.disabled=false;btn.textContent='Kirim Pendaftaran';
+        var box=$('#okDaftar');box.style.display='block';box.style.background='#fdeae7';box.style.color='#c0392b';box.textContent='Koneksi gagal: '+e.message;
+      });
+  });
+})();
 fetch(WEBDB).then(function(r){return r.json();}).then(function(j){
-  if(j&&j.ok){hydrate(j.settings);renderGal(j.gallery);}
+  if(j&&j.ok){hydrate(j.settings);renderGal(j.gallery);setMap(j.settings);}
 }).catch(function(){});
 renderStats([{n:'78',l:'Santri Aktif'},{n:'10',l:'Kelas & Kelompok'},{n:'12',l:'Asatidz'},{n:'4',l:'Program Unggulan'}]);
 renderMisi(['Menyelenggarakan pembelajaran Al-Qur\'an yang tertib dan menyenangkan','Membangun karakter dan akhlak santri melalui pembiasaan harian','Memberikan layanan informasi yang transparan kepada wali santri']);
